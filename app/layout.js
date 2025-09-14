@@ -15,6 +15,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+      <meta name="google-site-verification" content="odx5rOOfqOJjJleqVKLYWCz2AfpnuUPTJwCbSqWQxqI" />
       <body className={`${poppins.variable} font-sans antialiased`}>
         {children}
       </body>
