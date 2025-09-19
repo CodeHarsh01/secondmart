@@ -7,6 +7,7 @@ import Navbar from "../components/Navbar";
 import { databases } from "../appwriteconfig";
 import { useRouter, useSearchParams } from "next/navigation";
 import Loader from "../components/Loader";
+import Link from "next/link";
 
 // ✅ Separate component for search logic
 function ShopContent() {
@@ -257,13 +258,19 @@ function ShopContent() {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center my-20">
+        <div className="flex flex-col items-center my-20 px-5">
           <h1 className="text-3xl font-bold text-gray-800 mb-2 text-center">
             Listing Not Available
           </h1>
-          <p className="text-gray-600 max-w-md mb-6 text-center">
+          <p className="text-gray-600 max-w-md break-all mb-6 text-center">
             Sorry, no listings match your current filters. Please adjust your selections.
           </p>
+          <Link
+           href={'/'}
+            className="px-6 py-3 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition"
+          >
+            Go To Home
+          </Link>
         </div>
       )}
     </>

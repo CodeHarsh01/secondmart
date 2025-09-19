@@ -4,27 +4,23 @@ import React, {useState,useEffect } from 'react'
 import { FaSignInAlt } from 'react-icons/fa';
 import { RiMenu3Fill } from "react-icons/ri";
 import { account } from '../appwriteconfig';
-export default function Navbar() {
+export default function Navbar({}) {
   const [isOpen, setIsOpen] = useState(false);
-  const [Auth, setAuth] = useState(null)
-  useEffect(() => {
-    const user = async () => {
-      try {
-        const auth = await account.get();
-        setAuth(auth)
-      } catch (error) {
-        console.log("No active session", error.message);
-      }
-    };
-    user();
-  }, []);
+  const [Auth, setAuth] = useState(null);
   async function handleLogout() {
    const res = await account.deleteSession('current')
    if(res){
      window.location.reload()
    } 
   }
-
+  useEffect(() => {
+  const checkUser = async () => {
+  const auth = await account.get()
+  setAuth(auth) 
+  }
+  checkUser()
+  }, [])
+  
   return (
     <div>
       <div className='bg-white px-4 sm:px-6 py-4 shadow-md flex justify-between items-center'>
@@ -42,7 +38,7 @@ export default function Navbar() {
           <Link href="/T&C" className='hover:-translate-y-1 duration-200 hover:text-blue-600'>Terms and conditions</Link>
           <Link href="/contact" className='hover:-translate-y-1 duration-200 hover:text-blue-600'>Contact</Link>
           {Auth ?
-          <a href='/myprofile' className='w-8 h-8 rounded-full overflow-hidden cursor-pointer' onClick={handleLogout}>
+          <a href='/myprofile' className='w-8 h-8 rounded-full overflow-hidden cursor-pointer' onClick={()=>handleLogout}>
             <img src="/pfp.png" alt="profile" />
           </a>
           : <div className='bg-blue-600 flex items-center gap-2 text-white px-4 py-3 rounded-md '>
@@ -65,7 +61,7 @@ export default function Navbar() {
           <Link href="/T&C" className='hover:-translate-y-1 duration-200 hover:text-blue-600'>Terms and conditions</Link>
           <Link href="/contact" className='hover:-translate-y-1 duration-200 hover:text-blue-600'>Contact</Link>
           {Auth ? 
-          <a href='/myprofile' className='cursor-pointer' onClick={handleLogout}>
+          <a href='/myprofile' className='cursor-pointer' onClick={()=>handleLogout}>
             <p>My profile</p>
           </a>  
           : <div className='flex items-center gap-2 bg-blue-600 text-white px-2 py-2 rounded-md '>

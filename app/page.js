@@ -14,10 +14,12 @@ import Loader from "./components/Loader";
 
 export default function Page() {
   const [loading, setLoading] = useState(true);
+  
   useEffect(() => {
     setTimeout(() => {
       setLoading(false)
     }, 1200);
+   
   }, [])
 
 
@@ -31,7 +33,7 @@ export default function Page() {
 
   return (
     <div className="relative">
-      <Navbar />
+      <Navbar/>
       <Herosection />
       <div className="mx-4 md:mx-5 lg:mx-38">
         <BrowseCatagory />

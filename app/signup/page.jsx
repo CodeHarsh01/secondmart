@@ -87,7 +87,7 @@ export default function Signup() {
             <input
               type="radio"
               name="role"
-              value="user"
+              value="User"
               checked={formData.role === "user"}
               onChange={handleRoleChange}
               className="h-4 w-4 text-blue-600 focus:ring-blue-500  border-gray-300"
@@ -99,7 +99,7 @@ export default function Signup() {
             <input
               type="radio"
               name="role"
-              value="dealer"
+              value="Dealer"
               checked={formData.role === "dealer"}
               onChange={handleRoleChange}
               className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
