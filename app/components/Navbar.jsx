@@ -38,8 +38,8 @@ export default function Navbar({}) {
           <Link href="/T&C" className='hover:-translate-y-1 duration-200 hover:text-blue-600'>Terms and conditions</Link>
           <Link href="/contact" className='hover:-translate-y-1 duration-200 hover:text-blue-600'>Contact</Link>
           {Auth ?
-          <a href='/myprofile' className='w-8 h-8 rounded-full overflow-hidden cursor-pointer' onClick={()=>handleLogout}>
-            <img src="/pfp.png" alt="profile" />
+          <a href='/myprofile' className='w-10 h-10 rounded-full overflow-hidden cursor-pointer' onClick={()=>handleLogout}>
+            <img alt="Profile" className=" rounded-full border" src="https://ui-avatars.com/api/?name=Harsh Singh"/>
           </a>
           : <div className='bg-blue-600 flex items-center gap-2 text-white px-4 py-3 rounded-md '>
             <FaSignInAlt />

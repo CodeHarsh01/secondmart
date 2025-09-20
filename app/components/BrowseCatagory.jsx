@@ -34,7 +34,7 @@ export default function BrowseCategory() {
   return (
     <section className="w-full py-10 mt-10">
       {/* Heading */}
-      <h2 className="text-3xl sm:text-4xl font-extrabold text-center mb-14 text-gray-900">
+      <h2 className="text-2xl sm:text-4xl font-extrabold text-center mb-10 sm:mb-14 text-gray-900">
         Browse by Category
       </h2>
 

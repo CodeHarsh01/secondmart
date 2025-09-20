@@ -14,6 +14,7 @@ function ShopContent() {
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+
   // search filter 
   const searchparam = useSearchParams();
   const categoryValue = searchparam.get("category")?.toLowerCase();
@@ -26,10 +27,24 @@ function ShopContent() {
     .split("+")[0]
     .split("₹")[1];
   const fuelValue = searchparam.get("fuel")?.toLowerCase();
+
   const city = ["All","Mumbai", "Bangalore", "Pune", "Delhi", "Gurugram","Kolkata", "Hyderabad", "Noida"]
+
   // 🔹 Filter States
   const [vehicleType, setVehicleType] = useState(vehicleValue ? vehicleValue : "Bike");
   const [category, setCategory] = useState(categoryValue ? categoryValue : "All");
+  const catagoryList = [
+    "All",
+    "Commuter",
+    "Sports",
+    "Cruiser",
+    "Hatchback",
+    "Sedan",
+    "SUV",
+    "Off-Road",
+    "Luxury",
+  ];
+
   const [priceRange, setPriceRange] = useState([
     0,
     priceValue ? priceValue.toString().replace(/,/g, "") : 2000000,
@@ -37,7 +52,7 @@ function ShopContent() {
   const [brand, setBrand] = useState(brandValue ? brandValue : "All");
   const [kmDriven, setKmDriven] = useState(200000);
   const [year, setYear] = useState("All");
-  const [fuel, setFuel] = useState(fuelValue);
+  const [fuel, setFuel] = useState(fuelValue ? fuelValue : "All");
   const [owner, setOwner] = useState("All");
   const [location, setLocation] = useState(cityValue ? cityValue : "All");
 
@@ -70,7 +85,7 @@ function ShopContent() {
     const matchesYear = year === "All" || parseInt(v.year, 10) === parseInt(year, 10);
     const matchesOwner = owner === "All" || v.owners?.toString() === owner;
     const matchesLocation = location === "All" || v.sellerLocation?.toLowerCase() === location.toLowerCase();
-    const matchesFuel = fuel ? v.fuel?.toLowerCase() === fuel : true;
+    const matchesFuel = fuel === "All" || v.fuel?.toLowerCase() === fuel.toLowerCase();
 
     return (
       matchesCategory &&
@@ -84,32 +99,19 @@ function ShopContent() {
       matchesLocation
     );
   });
+
   return (
     <>
       {/* 🔹 Filters Section */}
-      {/* (Your filter UI remains same — I kept it) */}
       <div className="p-6 items-center flex flex-wrap justify-center gap-6">
         {/* Category Buttons */}
         <div className="flex flex-wrap gap-2 justify-center">
-          {[
-            "All",
-            "Commuter",
-            "Sports",
-            "Cruiser",
-            "Hatchback",
-            "Sedan",
-            "SUV",
-            "Off-Road",
-            "Petrol",
-            "Diesel",
-            "Luxury",
-            "Electric",
-          ].map((cat) => (
+          {catagoryList.map((cat) => (
             <button
               key={cat}
               onClick={() => setCategory(cat)}
               className={`px-4 py-2 rounded-full text-sm font-medium shadow ${
-                category === cat
+                cat === category
                   ? "bg-blue-600 text-white"
                   : "bg-gray-200 text-gray-700 hover:bg-gray-300"
               }`}
@@ -144,6 +146,19 @@ function ShopContent() {
           <option value="TVS">TVS</option>
           <option value="Maruti">Maruti</option>
           <option value="Hyundai">Hyundai</option>
+        </select>
+
+        {/* Fuel Type ✅ */}
+        <select
+          value={fuel}
+          onChange={(e) => setFuel(e.target.value)}
+          className="px-4 py-2 border rounded-lg shadow"
+        >
+          <option value="All">All Fuel Types</option>
+          <option value="Petrol">Petrol</option>
+          <option value="Diesel">Diesel</option>
+          <option value="Electric">Electric</option>
+          <option value="CNG">CNG</option>
         </select>
 
         {/* Price Range */}
@@ -227,16 +242,18 @@ function ShopContent() {
             setYear("All");
             setOwner("All");
             setLocation("All");
+            setFuel("All");
           }}
           className="px-4 py-2 bg-red-500 text-white rounded-lg shadow hover:bg-red-600 transition"
         >
           Clear All
         </button>
       </div>
+
       {/* 🔹 Listings Section */}
       {loading ? (
         <div className="flex items-center justify-center">
-          <Loader/>
+          <Loader />
         </div>
       ) : filteredVehicles.length > 0 ? (
         <div className="p-4 md:p-8 flex flex-wrap justify-center gap-20 shrink-0">
@@ -253,7 +270,9 @@ function ShopContent() {
               fuel={item.fuel}
               brand={item.brand}
               location={item.sellerLocation}
-              onClick={() => {router.push(`/product/${item.$id}`)}}
+              onClick={() => {
+                router.push(`/product/${item.$id}`);
+              }}
             />
           ))}
         </div>
@@ -262,11 +281,11 @@ function ShopContent() {
           <h1 className="text-3xl font-bold text-gray-800 mb-2 text-center">
             Listing Not Available
           </h1>
-          <p className="text-gray-600 max-w-md break-all mb-6 text-center">
+          <p className="text-gray-600 max-w-md mb-6 text-center">
             Sorry, no listings match your current filters. Please adjust your selections.
           </p>
           <Link
-           href={'/'}
+            href={"/"}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition"
           >
             Go To Home
@@ -281,7 +300,7 @@ export default function Page() {
   return (
     <div>
       <Navbar />
-      <Suspense fallback={<div><Loader/></div>}>
+      <Suspense fallback={<div><Loader /></div>}>
         <ShopContent />
       </Suspense>
       <Footer />

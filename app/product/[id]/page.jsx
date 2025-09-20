@@ -149,7 +149,7 @@ More details: ${window.location.href}`;
                   {vehicle.engine}cc
                 </p>
                 <p>
-                  <span className="font-semibold">Color:</span> {vehicle.color}
+                  <span className="font-semibold capitalize">Color:</span> {vehicle.color}
                 </p>
                 <p>
                   <span className="font-semibold">VIN:</span> {vehicle.vin}
@@ -196,7 +196,7 @@ More details: ${window.location.href}`;
             <div className="bg-white p-6 rounded-xl shadow">
               <div className="mb-4">
                 <h4 className="font-semibold">{vehicle.sellerName}</h4>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-500 capitalize">
                   {vehicle.sellerLocation}
                 </p>
               </div>
