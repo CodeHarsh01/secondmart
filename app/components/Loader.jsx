@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import React from "react";
 
 export default function Loader() {
@@ -6,10 +7,12 @@ export default function Loader() {
     <div className="flex items-center justify-center h-full">
       {/* Light Mode Loader */}
       <div className="block dark:hidden">
-        <img
-          src="/car.gif"
-          alt="Loading..."          
-          className="h-56"
+        <Image
+          src="/Car.gif"
+          alt="Loader"
+          width={250}
+          height={250}
+          unoptimized={true}
         />
       </div>
     </div>
