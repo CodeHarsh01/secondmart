@@ -40,7 +40,7 @@ export default function Page() {
         <ActionCards />
         <MostSearchedBikes />
         <Chooseus />
-        <OurTeam />
+        {/* <OurTeam /> */}
       </div>
       <Footer />
       <div

@@ -29,7 +29,7 @@ export default function Chooseus() {
         Why Choose Us?
       </h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 text-center">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 text-center mb-15">
         {features.map((feature, index) => (
           <div key={index} className="flex flex-col items-center">
             <div className="mb-4">{feature.icon}</div>

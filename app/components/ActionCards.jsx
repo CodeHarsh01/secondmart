@@ -18,7 +18,7 @@ export default function ActionCards() {
               We are committed to providing our customers with exceptional service.
             </p>
             <button className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-500 text-white px-6 py-3 rounded-xl font-medium shadow hover:from-blue-700 hover:to-blue-600 transition">
-            <Link href="/shop" className="flex items-center gap-2">Get Started <FiArrowUpRight className="text-lg" /></Link>
+            <a href="/shop" className="flex items-center gap-2">Get Started <FiArrowUpRight className="text-lg" /></a>
             </button>
           </div>
 
@@ -42,7 +42,7 @@ export default function ActionCards() {
               We are committed to providing our customers with exceptional service.
             </p>
             <button className="flex items-center gap-2 bg-gradient-to-r from-pink-600 to-pink-500 text-white px-6 py-3 rounded-xl font-medium shadow hover:from-pink-700 hover:to-pink-600 transition">
-              <Link href="/sellEnquiry" className="flex items-center gap-2">Get Started <FiArrowUpRight className="text-lg" /></Link>
+              <a href="/sellEnquiry" className="flex items-center gap-2">Get Started <FiArrowUpRight className="text-lg" /></a>
             </button>
           </div>
 
