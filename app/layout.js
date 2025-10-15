@@ -8,8 +8,24 @@ const poppins = Poppins({
 });
 
 export const metadata = {
-  title: "Secondmart",
-  description: "Secondmart — Quality Pre-Owned Vehicles"
+  title: "SecondMart – Buy & Sell Second-Hand Vehicles",
+  description: "Find trusted second-hand cars, bikes & scooters near you at SecondMart. Affordable, reliable, and verified sellers.",
+  openGraph: {
+    title: "SecondMart – Buy & Sell Second-Hand Vehicles",
+    description: "Find trusted second-hand cars, bikes & scooters near you.",
+    url: "https://secondmart.in",
+    siteName: "SecondMart",
+    images: [
+      {
+        url: "/Logo.png",
+        width: 1200,
+        height: 630,
+        alt: "SecondMart Marketplace",
+      },
+    ],
+    locale: "en_IN",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }) {
