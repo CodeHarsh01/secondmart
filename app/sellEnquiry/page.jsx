@@ -71,9 +71,9 @@ export default function SellVehicleForm() {
         const cloudinaryData = await res.json();
         imageUrl = cloudinaryData.secure_url;
         setUploadedImageUrl(imageUrl);
-        if (uploadedImageUrl) {
+        setTimeout(() => {
           sellEnquiry();
-        }
+        }, 500);
       }
     } catch (err) {
       console.error("Error submitting form:", err);
