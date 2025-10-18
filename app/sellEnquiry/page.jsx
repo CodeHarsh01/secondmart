@@ -71,9 +71,9 @@ export default function SellVehicleForm() {
         const cloudinaryData = await res.json();
         imageUrl = cloudinaryData.secure_url;
         setUploadedImageUrl(imageUrl);
-        setTimeout(() => {
-          sellEnquiry();
-        }, 500);
+        if ( await uploadedImageUrl) {
+           sellEnquiry();
+        }
       }
     } catch (err) {
       console.error("Error submitting form:", err);
@@ -225,11 +225,13 @@ Image: ${uploadedImageUrl}
                 placeholder="Manufacture Year"
                 value={formData.year}
                 onChange={handleChange}
+                min={0}
                 className="w-full border rounded-lg px-4 py-2 outline-none"
               />
               <input
                 type="number"
                 name="kilometers"
+                min={0}
                 placeholder="Kilometers Driven"
                 value={formData.kilometers}
                 onChange={handleChange}
@@ -238,6 +240,7 @@ Image: ${uploadedImageUrl}
               <input
                 type="number"
                 name="price"
+                min={0}
                 placeholder="Expected Price (₹)"
                 value={formData.price}
                 onChange={handleChange}
