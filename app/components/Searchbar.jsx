@@ -8,7 +8,7 @@ const filterOptions = {
   vehicleType: ["Bike", "Car"],
   city: ["Mumbai", "Bangalore", "Pune", "Delhi", "Gurugram","Kolkata", "Hyderabad", "Noida"],
   brand: {
-    Bike: ["Hero", "Honda", "Bajaj", "Royal Enfield", "Yamaha", "TVS"],
+    Bike: ["Hero", "Honda", "Bajaj", "Royal Enfield", "Yamaha", "TVS", "OLA"],
     Car: ["Maruti", "Hyundai", "Honda", "Tata", "Mahindra", "Toyota"],
   },
   price: {

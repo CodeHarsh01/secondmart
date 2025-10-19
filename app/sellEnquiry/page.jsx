@@ -3,12 +3,12 @@
 import { useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { databases, } from "../appwriteconfig";
-import Loader from "../components/Loader";
+import { databases } from "../appwriteconfig";
 import { ID } from "appwrite";
+import Loader from "../components/Loader";
+
 const CLOUD_NAME = "dsqsru7hu";
 const UPLOAD_PRESET = "xlgvvuak";
-
 
 export default function SellVehicleForm() {
   const [formData, setFormData] = useState({
@@ -25,8 +25,8 @@ export default function SellVehicleForm() {
     image: null,
   });
 
-  const [uploadedImageUrl, setUploadedImageUrl] = useState("");
   const [loading, setLoading] = useState(true);
+  const [btnLoading, setBtnLoading] = useState(false);
 
   setTimeout(() => setLoading(false), 500);
 
@@ -49,11 +49,12 @@ export default function SellVehicleForm() {
 
   const sendToWhatsApp = async (e) => {
     e.preventDefault();
+    setBtnLoading(true);
 
     try {
-      let imageUrl = "No image uploaded";
+      let imageUrl = "";
 
-      // 1️⃣ Upload image to Cloudinary
+      // Step 1️⃣ Upload image to Cloudinary
       if (formData.image) {
         const data = new FormData();
         data.append("file", formData.image);
@@ -70,18 +71,9 @@ export default function SellVehicleForm() {
 
         const cloudinaryData = await res.json();
         imageUrl = cloudinaryData.secure_url;
-        setUploadedImageUrl(imageUrl);
-        if ( await uploadedImageUrl) {
-           sellEnquiry();
-        }
       }
-    } catch (err) {
-      console.error("Error submitting form:", err);
-      alert("Error submitting form. Please try again.");
-    }
-  };
-  const sellEnquiry = async () => {
-    try {
+
+      // Step 2️⃣ Save details to Appwrite
       await databases.createDocument(
         "68b723f00006765dc8bd", // databaseId
         "sellenquiry", // collectionId
@@ -97,9 +89,30 @@ export default function SellVehicleForm() {
           kilometers: formData.kilometers,
           price: formData.price,
           message: formData.message,
-          imageUrl: uploadedImageUrl ? uploadedImageUrl : imageUrl,
+          imageUrl,
         }
       );
+      alert("Form submitted successfully!");
+      // Step 3️⃣ Open WhatsApp with details
+      const phoneNumber = "7880785069";
+      const text = `
+      *${formData.vehicleType} Details*
+      Name: ${formData.name}
+      Email: ${formData.email}
+      Phone: ${formData.phone}
+      Brand: ${formData.brand}
+      Model: ${formData.model}
+      Year: ${formData.year}
+      Kilometers Driven: ${formData.kilometers}
+      Expected Price: ₹${formData.price}
+      Additional Details: ${formData.message}
+      Image: ${imageUrl}
+      `;
+
+      const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank");
+
+      // Reset form
       setFormData({
         vehicleType: "Bike",
         name: "",
@@ -113,28 +126,13 @@ export default function SellVehicleForm() {
         message: "",
         image: null,
       });
-      // 3️⃣ WhatsApp message
-      const phoneNumber = "7880785069";
-      const text = `
-*${formData.vehicleType} Details*
-Name: ${formData.name}
-Email: ${formData.email}
-Phone: ${formData.phone}
-Brand: ${formData.brand}
-Model: ${formData.model}
-Year: ${formData.year}
-Kilometers Driven: ${formData.kilometers}
-Expected Price: ₹${formData.price}
-Additional Details: ${formData.message}
-Image: ${uploadedImageUrl}
-    `;
-      const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(text)}`;
-      window.open(url, "_blank");
     } catch (err) {
-      console.error("Error creating document:", err);
+      console.error("Error:", err);
       alert("Error submitting form. Please try again.");
+    } finally {
+      setBtnLoading(false);
     }
-  }
+  };
 
   return (
     <>
@@ -163,15 +161,15 @@ Image: ${uploadedImageUrl}
               {formData.vehicleType} Details
             </h3>
             <form onSubmit={sendToWhatsApp} className="space-y-4">
-              {/* Vehicle Type */}
               <div className="grid grid-cols-2 gap-4">
                 {["Bike", "Car"].map((type) => (
                   <label
                     key={type}
-                    className={`flex items-center gap-3 p-4 border rounded-lg cursor-pointer transition ${formData.vehicleType === type
-                      ? "border-blue-600 bg-blue-50"
-                      : "border-gray-300 bg-white"
-                      }`}
+                    className={`flex items-center gap-3 p-4 border rounded-lg cursor-pointer transition ${
+                      formData.vehicleType === type
+                        ? "border-blue-600 bg-blue-50"
+                        : "border-gray-300 bg-white"
+                    }`}
                   >
                     <input
                       type="radio"
@@ -186,7 +184,6 @@ Image: ${uploadedImageUrl}
                 ))}
               </div>
 
-              {/* Personal Info */}
               {["name", "email", "phone"].map((field) => (
                 <input
                   key={field}
@@ -200,7 +197,6 @@ Image: ${uploadedImageUrl}
                 />
               ))}
 
-              {/* Vehicle Info */}
               <input
                 type="text"
                 name="brand"
@@ -225,13 +221,11 @@ Image: ${uploadedImageUrl}
                 placeholder="Manufacture Year"
                 value={formData.year}
                 onChange={handleChange}
-                min={0}
                 className="w-full border rounded-lg px-4 py-2 outline-none"
               />
               <input
                 type="number"
                 name="kilometers"
-                min={0}
                 placeholder="Kilometers Driven"
                 value={formData.kilometers}
                 onChange={handleChange}
@@ -240,14 +234,12 @@ Image: ${uploadedImageUrl}
               <input
                 type="number"
                 name="price"
-                min={0}
                 placeholder="Expected Price (₹)"
                 value={formData.price}
                 onChange={handleChange}
                 className="w-full border rounded-lg px-4 py-2 outline-none"
               />
 
-              {/* Message */}
               <textarea
                 name="message"
                 placeholder="Additional Details"
@@ -257,7 +249,6 @@ Image: ${uploadedImageUrl}
                 className="w-full border rounded-lg px-4 py-2 outline-none"
               ></textarea>
 
-              {/* Image Upload */}
               <input
                 type="file"
                 name="image"
@@ -265,15 +256,23 @@ Image: ${uploadedImageUrl}
                 onChange={handleChange}
                 className="w-full border rounded-lg px-4 py-2 outline-none"
               />
+
               <div className="flex items-center gap-2 my-5">
-              <input type="checkbox" id="vehicle3" name="vehicle3" required/>
-              <label for="vehicle3"> I accept all the </label><a href="/T&C" className="text-blue-600">Terms & Condition</a>
+                <input type="checkbox" id="vehicle3" name="vehicle3" required />
+                <label htmlFor="vehicle3">I accept all the </label>
+                <a href="/T&C" className="text-blue-600">
+                  Terms & Conditions
+                </a>
               </div>
+
               <button
                 type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold"
+                disabled={btnLoading}
+                className={`w-full py-3 rounded-lg font-semibold text-white transition ${
+                  btnLoading ? "bg-blue-400" : "bg-blue-600 hover:bg-blue-700"
+                }`}
               >
-                Submit
+                {btnLoading ? "Uploading..." : "Submit"}
               </button>
             </form>
           </div>
