@@ -2,7 +2,7 @@ import SearchBar from "./Searchbar";
 
 export default function Herosection() {
   return (
-    <div className="relative bg-[url('/Heroimage.jpg')] bg-cover bg-center h-[650px] w-full">
+    <div className="relative bg-[url('/Heroimage2.jpg')] bg-cover bg-center h-[650px] w-full">
       {/* Dark overlay */}
       <div className="absolute inset-0 bg-black opacity-40"></div>
       {/* Content */}

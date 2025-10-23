@@ -17,6 +17,7 @@ export default function SellVehicleForm() {
     email: "",
     phone: "",
     brand: "",
+    location: "",
     model: "",
     year: "",
     kilometers: "",
@@ -47,7 +48,7 @@ export default function SellVehicleForm() {
     }
   };
 
-  const sendToWhatsApp = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setBtnLoading(true);
 
@@ -63,18 +64,14 @@ export default function SellVehicleForm() {
 
         const res = await fetch(
           `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
-          {
-            method: "POST",
-            body: data,
-          }
+          { method: "POST", body: data }
         );
-
         const cloudinaryData = await res.json();
         imageUrl = cloudinaryData.secure_url;
       }
 
       // Step 2️⃣ Save details to Appwrite
-      await databases.createDocument(
+       await databases.createDocument(
         "68b723f00006765dc8bd", // databaseId
         "sellenquiry", // collectionId
         ID.unique(),
@@ -84,6 +81,7 @@ export default function SellVehicleForm() {
           email: formData.email,
           phone: formData.phone,
           brand: formData.brand,
+          location: formData.location,
           model: formData.model,
           year: formData.year,
           kilometers: formData.kilometers,
@@ -92,46 +90,56 @@ export default function SellVehicleForm() {
           imageUrl,
         }
       );
-      alert("Form submitted successfully!");
+
       // Step 3️⃣ Open WhatsApp with details
-      const phoneNumber = "7880785069";
-      const text = `
-      *${formData.vehicleType} Details*
-      Name: ${formData.name}
-      Email: ${formData.email}
-      Phone: ${formData.phone}
-      Brand: ${formData.brand}
-      Model: ${formData.model}
-      Year: ${formData.year}
-      Kilometers Driven: ${formData.kilometers}
-      Expected Price: ₹${formData.price}
-      Additional Details: ${formData.message}
-      Image: ${imageUrl}
-      `;
+      sendToWhatsApp(imageUrl);
 
-      const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(text)}`;
-      window.open(url, "_blank");
-
-      // Reset form
-      setFormData({
-        vehicleType: "Bike",
-        name: "",
-        email: "",
-        phone: "",
-        brand: "",
-        model: "",
-        year: "",
-        kilometers: "",
-        price: "",
-        message: "",
-        image: null,
-      });
+      alert("Form submitted successfully!");
     } catch (err) {
       console.error("Error:", err);
       alert("Error submitting form. Please try again.");
     } finally {
       setBtnLoading(false);
     }
+  };
+
+  const sendToWhatsApp = (imageUrl) => {
+    const phoneNumber = "7880785069";
+    const text = `
+*${formData.vehicleType} Details*
+Name: ${formData.name}
+Email: ${formData.email}
+Phone: ${formData.phone}
+Brand: ${formData.brand}
+Location: ${formData.location}
+Model: ${formData.model}
+Year: ${formData.year}
+Kilometers Driven: ${formData.kilometers}
+Expected Price: ₹${formData.price}
+Additional Details: ${formData.message}
+Image: ${imageUrl}
+`;
+
+    const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(text)}`;
+
+    alert("Redirecting to WhatsApp...");
+    window.open(url, "_blank");
+
+    // Reset form after sending
+    setFormData({
+      vehicleType: "Bike",
+      name: "",
+      email: "",
+      phone: "",
+      brand: "",
+      location: "",
+      model: "",
+      year: "",
+      kilometers: "",
+      price: "",
+      message: "",
+      image: null,
+    });
   };
 
   return (
@@ -145,8 +153,8 @@ export default function SellVehicleForm() {
               Sell Your {formData.vehicleType}
             </h2>
             <p className="text-gray-600 mb-6">
-              Ready to sell your {formData.vehicleType.toLowerCase()}? Fill out the form
-              and we’ll connect you with interested buyers quickly.
+              Ready to sell your {formData.vehicleType.toLowerCase()}? Fill out
+              the form and we’ll connect you with interested buyers quickly.
             </p>
             <ul className="space-y-4 text-gray-700">
               <li>✔ Provide accurate details.</li>
@@ -160,7 +168,7 @@ export default function SellVehicleForm() {
             <h3 className="text-2xl font-semibold mb-4">
               {formData.vehicleType} Details
             </h3>
-            <form onSubmit={sendToWhatsApp} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 {["Bike", "Car"].map((type) => (
                   <label
@@ -189,7 +197,9 @@ export default function SellVehicleForm() {
                   key={field}
                   type={field === "email" ? "email" : "text"}
                   name={field}
-                  placeholder={`Your ${field.charAt(0).toUpperCase() + field.slice(1)}`}
+                  placeholder={`Your ${
+                    field.charAt(0).toUpperCase() + field.slice(1)
+                  }`}
                   value={formData[field]}
                   onChange={handleChange}
                   className="w-full border rounded-lg px-4 py-2 outline-none"
@@ -206,6 +216,18 @@ export default function SellVehicleForm() {
                 className="w-full border rounded-lg px-4 py-2 outline-none"
                 required
               />
+
+              {/* ✅ Fixed: Correct name for location */}
+              <input
+                type="text"
+                name="location"
+                placeholder="Location"
+                value={formData.location}
+                onChange={handleChange}
+                className="w-full border rounded-lg px-4 py-2 outline-none"
+                required
+              />
+
               <input
                 type="text"
                 name="model"
@@ -215,6 +237,7 @@ export default function SellVehicleForm() {
                 className="w-full border rounded-lg px-4 py-2 outline-none"
                 required
               />
+
               <input
                 type="number"
                 name="year"
@@ -223,6 +246,7 @@ export default function SellVehicleForm() {
                 onChange={handleChange}
                 className="w-full border rounded-lg px-4 py-2 outline-none"
               />
+
               <input
                 type="number"
                 name="kilometers"
@@ -231,6 +255,7 @@ export default function SellVehicleForm() {
                 onChange={handleChange}
                 className="w-full border rounded-lg px-4 py-2 outline-none"
               />
+
               <input
                 type="number"
                 name="price"

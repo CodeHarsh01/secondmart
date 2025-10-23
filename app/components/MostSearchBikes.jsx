@@ -16,7 +16,7 @@ export default function MostSearchedBikes() {
           "68b723f00006765dc8bd", 
           "listings",
           [
-            Query.equal("featured", true), // only featured
+            Query.equal("featured", "true"), // only featured
             Query.limit(3)                 // only 3 docs
           ]
         );
@@ -35,7 +35,7 @@ export default function MostSearchedBikes() {
       </h2>
 
       <div className="py-10 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 place-items-center gap-10">
-        {vehicles.map((v) => (
+        {vehicles && vehicles.map((v) => (
           <Card
             key={v.$id}
             image={v.images[0]}
