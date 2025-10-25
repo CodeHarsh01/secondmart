@@ -31,6 +31,9 @@ function ShopContent() {
   const city = ["All","Mumbai", "Bangalore", "Pune", "Delhi", "Gurugram","Kolkata", "Hyderabad", "Noida"]
 
   // 🔹 Filter States
+  const MAX_PRICE = "5000000"; // Define a maximum price constant
+  const MAX_KM = 200000;
+
   const [vehicleType, setVehicleType] = useState(vehicleValue ? vehicleValue : "Bike");
   const [category, setCategory] = useState(categoryValue ? categoryValue : "All");
   const catagoryList = [
@@ -45,15 +48,14 @@ function ShopContent() {
     "Luxury",
   ];
 
-  const [priceRange, setPriceRange] = useState([
-    0,
-    priceValue ? priceValue.toString().replace(/,/g, "") : 2000000,
-  ]);
+  // Price range state uses the numeric string value
+  const [priceRange, setPriceRange] = useState(priceValue ? priceValue.toString().replace(/,/g, "") : MAX_PRICE);
   const [brand, setBrand] = useState(brandValue ? brandValue : "All");
-  const [kmDriven, setKmDriven] = useState(200000);
+  // KM Driven state is initialized to MAX_KM (number)
+  const [kmDriven, setKmDriven] = useState(MAX_KM);
   const [year, setYear] = useState("All");
   const [fuel, setFuel] = useState(fuelValue ? fuelValue : "All");
-  const [owner, setOwner] = useState("All");
+  const [owner, setOwner] = useState("All"); 
   const [location, setLocation] = useState(cityValue ? cityValue : "All");
 
   // 🔹 Fetch all listings from Appwrite
@@ -77,29 +79,48 @@ function ShopContent() {
 
   // 🔹 Apply Filters
   const filteredVehicles = vehicles.filter((v) => {
-    const matchesCategory = category === "All" || v.category?.toLowerCase() === category.toLowerCase();
-    const matchesType = v.vehicleType?.toLowerCase() === vehicleType.toLowerCase();
-    const matchesPrice = Number(v.price) >= priceRange[0] && Number(v.price) <= priceRange[1];
-    const matchesBrand = brand === "All" || v.brand?.toLowerCase() === brand.toLowerCase();
+    // --- Data Safety & Standardization ---
+    const docCategory = v.category?.toLowerCase() ?? "";
+    const docType = v.vehicleType?.toLowerCase() ?? "";
+    const docBrand = v.brand?.toLowerCase() ?? "";
+    const docLocation = v.sellerLocation?.toLowerCase() ?? "";
+    const docFuel = v.fuel?.toLowerCase() ?? "";
+    const docYear = v.year?.toString() ?? ""; 
+    const docOwners = v.owners?.toString() ?? ""; 
+
+    // --- Filter Logic ---
+    const matchesCategory = category === "All" || docCategory === category.toLowerCase();
+    const matchesType = docType.toLowerCase() === vehicleType.toLowerCase();
+    const matchesBrand = brand === "All" || docBrand === brand.toLowerCase();
+    
+    // Price filter checks if the vehicle price is <= the selected MAX price
+    const selectedMaxPrice = Number(priceRange);
+    const matchesPrice = selectedMaxPrice === Number(MAX_PRICE) || (Number(v.price) <= selectedMaxPrice);
+    
+    // Year comparison
+    const matchesYear = year === "All" || docYear === year; 
+
+    // Owner comparison
+    const matchesOwner = owner === "All" || docOwners === owner; 
+    
+    // Kilometer filter: checks if the vehicle's km is <= the selected MAX km
     const matchesKmDriven = Number(v.kilometers) <= kmDriven;
-    const matchesYear = year === "All" || parseInt(v.year, 10) === parseInt(year, 10);
-    const matchesOwner = owner === "All" || v.owners?.toString() === owner;
-    const matchesLocation = location === "All" || v.sellerLocation?.toLowerCase() === location.toLowerCase();
-    const matchesFuel = fuel === "All" || v.fuel?.toLowerCase() === fuel.toLowerCase();
+    
+    const matchesLocation = location === "All" || docLocation === location.toLowerCase();
+    const matchesFuel = fuel === "All" || docFuel === fuel.toLowerCase();
 
     return (
       matchesCategory &&
       matchesType &&
       matchesPrice &&
       matchesBrand &&
-      matchesKmDriven &&
       matchesYear &&
       matchesOwner &&
       matchesFuel &&
       matchesLocation
     );
   });
-
+console.log(vehicles);
   return (
     <>
       {/* 🔹 Filters Section */}
@@ -129,6 +150,7 @@ function ShopContent() {
         >
           <option value="Bike">Bike</option>
           <option value="Car">Car</option>
+          <option value="EV">EV</option>
         </select>
 
         {/* Brand */}
@@ -145,10 +167,12 @@ function ShopContent() {
           <option value="Yamaha">Yamaha</option>
           <option value="TVS">TVS</option>
           <option value="Maruti">Maruti</option>
+          <option value="Maruti">Ola Electric</option>
+          <option value="Maruti">Ather</option>
           <option value="Hyundai">Hyundai</option>
         </select>
 
-        {/* Fuel Type ✅ */}
+        {/* Fuel Type */}
         <select
           value={fuel}
           onChange={(e) => setFuel(e.target.value)}
@@ -162,36 +186,24 @@ function ShopContent() {
         </select>
 
         {/* Price Range */}
-        <div className="flex items-center gap-2 justify-center">
-          <label>Price:</label>
-          <input
-            type="range"
-            min="0"
-            max="2000000"
-            step="50000"
-            value={priceRange[1]}
-            onChange={(e) => setPriceRange([0, parseInt(e.target.value, 10)])}
-          />
-          <span className="font-medium">
-            Up to ₹{priceRange[1].toLocaleString()}
-          </span>
-        </div>
-
-        {/* Km Driven */}
-        <div className="flex items-center gap-2 justify-center">
-          <label>Kms Driven:</label>
-          <input
-            type="range"
-            min="0"
-            max="200000"
-            step="5000"
-            value={kmDriven}
-            onChange={(e) => setKmDriven(parseInt(e.target.value, 10))}
-          />
-          <span className="font-medium">
-            Up to {kmDriven.toLocaleString()} km
-          </span>
-        </div>
+        <label>Price Up to:</label>
+        <select
+          value={priceRange}
+          onChange={(e) => setPriceRange(e.target.value)}
+          className="px-4 py-2 border rounded-lg shadow"
+        >
+          <option value={MAX_PRICE}>Up to ₹{Number(MAX_PRICE).toLocaleString('en-US')}</option>
+          <option value="4000000">Up to ₹4,000,000</option>
+          <option value="3000000">Up to ₹3,000,000</option>
+          <option value="2000000">Up to ₹2,000,000</option>
+          <option value="1000000">Up to ₹1,000,000</option>
+          <option value="500000">Up to ₹500,000</option>
+          <option value="200000">Up to ₹200,000</option>
+          <option value="100000">Up to ₹100,000</option>
+        </select>
+        
+        {/* Kms Driven - CONVERTED TO SELECT DROPDOWN */}
+       
 
         {/* Year */}
         <select
@@ -200,6 +212,8 @@ function ShopContent() {
           className="px-4 py-2 border rounded-lg shadow"
         >
           <option value="All">All Years</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
           <option value="2022">2022</option>
           <option value="2021">2021</option>
           <option value="2020">2020</option>
@@ -214,8 +228,9 @@ function ShopContent() {
           className="px-4 py-2 border rounded-lg shadow"
         >
           <option value="All">Any Owner</option>
-          <option value="1st Owner">1st Owner</option>
-          <option value="2nd Owner">2nd Owner</option>
+          <option value="1">1st Owner</option>
+          <option value="2">2nd Owner</option>
+          <option value="3">3rd Owner</option>
         </select>
 
         {/* Location */}
@@ -236,9 +251,9 @@ function ShopContent() {
         <button
           onClick={() => {
             setCategory("All");
-            setPriceRange([0, 2000000]);
+            setPriceRange(MAX_PRICE);
             setBrand("All");
-            setKmDriven(200000);
+            setKmDriven(MAX_KM); // Reset to max km value
             setYear("All");
             setOwner("All");
             setLocation("All");

@@ -5,15 +5,17 @@ import { FiSearch } from "react-icons/fi";
 import { useRouter } from "next/navigation";
 
 const filterOptions = {
-  vehicleType: ["Bike", "Car"],
-  city: ["Mumbai", "Bangalore", "Pune", "Delhi", "Gurugram","Kolkata", "Hyderabad", "Noida"],
+  vehicleType: ["Bike", "Car", "EV"],
+  city: ["Mumbai", "Bangalore", "Pune", "Delhi", "Gurugram", "Kolkata", "Hyderabad", "Noida"],
   brand: {
-    Bike: ["Hero", "Honda", "Bajaj", "Royal Enfield", "Yamaha", "TVS", "OLA"],
+    Bike: ["Hero", "Honda", "Bajaj", "Royal Enfield", "Yamaha", "TVS"],
     Car: ["Maruti", "Hyundai", "Honda", "Tata", "Mahindra", "Toyota"],
+    EV: ["OLA", "Ather", "Tata", "MG", "Hyundai", "BYD"], // ✅ Added EV brands
   },
   price: {
-    Bike: ["₹1,00,000", "₹2,00,000", "₹3,00,000"],
+    Bike: ["₹1,00,000", "₹2,00,000", "₹3,00,000", "₹5,00,000"],
     Car: ["₹5,00,000", "₹10,00,000", "₹20,00,000"],
+    EV: ["₹2,00,000", "₹5,00,000", "₹10,00,000", "₹20,00,000"], // ✅ Added EV prices
   },
   fuel: ["Petrol", "Diesel", "Electric", "CNG"],
 };
@@ -121,7 +123,7 @@ export default function Searchbar() {
           </select>
 
           {/* Fuel */}
-          <select
+          {filters.vehicleType !== "EV" && <select
             value={filters.fuel}
             onChange={(e) => handleChange("fuel", e.target.value)}
             className="h-full pr-8 outline-none"
@@ -132,7 +134,7 @@ export default function Searchbar() {
                 {option}
               </option>
             ))}
-          </select>
+          </select>}
 
           {/* Search button */}
           <div
@@ -203,7 +205,7 @@ export default function Searchbar() {
           </select>
 
           {/* Fuel */}
-          <select
+          {filters.vehicleType !== "EV" && <select
             value={filters.fuel}
             onChange={(e) => handleChange("fuel", e.target.value)}
             className="h-full pr-8 outline-none"
@@ -214,7 +216,7 @@ export default function Searchbar() {
                 {option}
               </option>
             ))}
-          </select>
+          </select>}
 
           {/* Search button */}
           <div
