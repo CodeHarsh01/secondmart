@@ -5,8 +5,7 @@ import Navbar from "./components/Navbar";
 import Herosection from "./components/Herosection";
 import BrowseCatagory from "./components/BrowseCatagory";
 import ActionCards from "./components/ActionCards";
-import MostSearchedBikes from "./components/MostSearchBikes";
-import OurTeam from "./components/OurTeam";
+import MostSearchedBikes from "./components/MostSearchBikes"
 import Footer from "./components/Footer";
 import Chooseus from "./components/Chooseus";
 import {  FaWhatsapp } from "react-icons/fa";
@@ -36,8 +35,8 @@ export default function Page() {
       <Navbar/>
       <Herosection />
       <div className="mx-4 md:mx-5 lg:mx-38">
-        <BrowseCatagory />
         <ActionCards />
+        <BrowseCatagory />
         <MostSearchedBikes />
         <Chooseus />
         {/* <OurTeam /> */}

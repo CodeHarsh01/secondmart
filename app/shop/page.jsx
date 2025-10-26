@@ -34,7 +34,7 @@ function ShopContent() {
   const MAX_PRICE = "5000000"; // Define a maximum price constant
   const MAX_KM = 200000;
 
-  const [vehicleType, setVehicleType] = useState(vehicleValue ? vehicleValue : "Bike");
+  const [vehicleType, setVehicleType] = useState(vehicleValue ? vehicleValue : "All");
   const [category, setCategory] = useState(categoryValue ? categoryValue : "All");
   const catagoryList = [
     "All",
@@ -90,7 +90,7 @@ function ShopContent() {
 
     // --- Filter Logic ---
     const matchesCategory = category === "All" || docCategory === category.toLowerCase();
-    const matchesType = docType.toLowerCase() === vehicleType.toLowerCase();
+    const matchesType = vehicleType === "All" || docType.toLowerCase() === vehicleType.toLowerCase();
     const matchesBrand = brand === "All" || docBrand === brand.toLowerCase();
     
     // Price filter checks if the vehicle price is <= the selected MAX price
@@ -107,7 +107,7 @@ function ShopContent() {
     const matchesKmDriven = Number(v.kilometers) <= kmDriven;
     
     const matchesLocation = location === "All" || docLocation === location.toLowerCase();
-    const matchesFuel = fuel === "All" || docFuel === fuel.toLowerCase();
+    const matchesFuel = fuel === "All" || docFuel.toLowerCase() === fuel.toLowerCase();
 
     return (
       matchesCategory &&
@@ -120,7 +120,7 @@ function ShopContent() {
       matchesLocation
     );
   });
-console.log(vehicles);
+console.log(vehicles,vehicleValue);
   return (
     <>
       {/* 🔹 Filters Section */}
@@ -148,6 +148,7 @@ console.log(vehicles);
           onChange={(e) => setVehicleType(e.target.value)}
           className="px-4 py-2 border rounded-lg shadow"
         >
+          <option value="All">All</option>
           <option value="Bike">Bike</option>
           <option value="Car">Car</option>
           <option value="EV">EV</option>
@@ -181,7 +182,6 @@ console.log(vehicles);
           <option value="All">All Fuel Types</option>
           <option value="Petrol">Petrol</option>
           <option value="Diesel">Diesel</option>
-          <option value="Electric">Electric</option>
           <option value="CNG">CNG</option>
         </select>
 

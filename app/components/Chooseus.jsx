@@ -24,7 +24,7 @@ const features = [
 
 export default function Chooseus() {
   return (
-    <section className="w-full px-6 py-12 mt-10 bg-gray-50 rounded-2xl">
+    <section className="w-full px-6 py-12 bg-gray-50 rounded-2xl">
       <h2 className="text-2xl sm:text-3xl font-semibold text-center mb-10">
         Why Choose Us?
       </h2>

@@ -10,16 +10,80 @@ import {
   FaGasPump,
   FaPhoneAlt,
   FaLocationArrow,
-  FaBolt
+  FaBolt,
+  FaArrowLeft,
+  FaArrowRight,
+  FaImage // Icon for gallery count
 } from "react-icons/fa";
 import { useParams } from "next/navigation";
 import { databases } from "@/app/appwriteconfig";
 import Loader from "@/app/components/Loader";
 
+// Component for the photo viewer (Large image with controls - NO LIKE/SHARE)
+const PhotoViewer = ({ images, currentImageIndex, goToPrev, goToNext, vehicle }) => {
+    if (!images || images.length === 0) return null;
+
+    return (
+        <div className="relative w-full h-96 md:h-[500px] rounded-xl overflow-hidden shadow-lg">
+            {/* Main Image */}
+            <img
+                src={images[currentImageIndex]}
+                alt={`Vehicle image ${currentImageIndex + 1}`}
+                className="w-full h-full object-contain transition-opacity duration-300"
+            />
+
+            {/* Navigation Arrows (Overlay) */}
+            {images.length > 1 && (
+                <>
+                    <button
+                        onClick={goToPrev}
+                        // Styling matches the provided image look (dark background, left side)
+                        className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-30 p-3 rounded-full text-white hover:bg-opacity-50 transition z-10"
+                        aria-label="Previous Image"
+                    >
+                        <FaArrowLeft size={16} />
+                    </button>
+                    <button
+                        onClick={goToNext}
+                        // Styling matches the provided image look (dark background, right side)
+                        className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-30 p-3 rounded-full text-white hover:bg-opacity-50 transition z-10"
+                        aria-label="Next Image"
+                    >
+                        <FaArrowRight size={16} />
+                    </button>
+                </>
+            )}
+            
+            {/* Bottom Right Image Counter */}
+            <div className="absolute bottom-4 right-4 bg-black bg-opacity-50 text-white px-3 py-1 rounded-full text-sm flex items-center gap-1 z-10">
+                <FaImage size={12} />
+                {currentImageIndex + 1} / {images.length}
+            </div>
+        </div>
+    );
+};
+// END OF PhotoViewer Component
+
 export default function Page() {
   const { id } = useParams();
   const number = "7880785069";
   const [vehicle, setVehicle] = useState(null);
+  // State for tracking the current image in the viewer
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  // Function to move to the next image
+  const goToNext = () => {
+    setCurrentImageIndex((prevIndex) => 
+        (prevIndex + 1) % vehicle.images.length
+    );
+  };
+
+  // Function to move to the previous image
+  const goToPrev = () => {
+    setCurrentImageIndex((prevIndex) => 
+        (prevIndex - 1 + vehicle.images.length) % vehicle.images.length
+    );
+  };
 
   // Fetch vehicle details
   useEffect(() => {
@@ -66,7 +130,7 @@ More details: ${window.location.href}`;
     )}`;
     window.open(whatsappUrl, "_blank");
   };
-  
+
   return (
     <div>
       <Navbar />
@@ -77,7 +141,7 @@ More details: ${window.location.href}`;
           <div>
             <h1 className="text-2xl md:text-3xl font-bold">{vehicle.title}</h1>
             <p className="text-gray-600">
-              {vehicle.engine}cc {vehicle.category !== "bike" && "|"} {vehicle.category !== "bike" && vehicle.transmission}
+              {vehicle.engine}cc {vehicle.vehicleType === "Bike" || "EV" ? "" : "|"} {vehicle.vehicleType === "Bike" || "EV" ? "" : vehicle.transmission}
             </p>
           </div>
           <div className="text-right">
@@ -99,7 +163,7 @@ More details: ${window.location.href}`;
           {vehicle.vehicleType !== "EV" && <div className="flex items-center gap-2 bg-blue-50 text-blue-600 px-4 py-2 rounded-full text-sm font-medium">
             <FaGasPump /> {vehicle.fuel}
           </div>}
-          {vehicle.category !== "bike" && <div className="flex items-center gap-2 bg-blue-50 text-blue-600 px-4 py-2 rounded-full text-sm font-medium">
+          {vehicle.vehicleType === "Bike" || "EV" ? "" : <div className="flex items-center gap-2 bg-blue-50 text-blue-600 px-4 py-2 rounded-full text-sm font-medium">
             <FaCogs /> {vehicle.transmission}
           </div>}
           <div className="flex items-center gap-2 bg-blue-50 text-blue-600 px-4 py-2 rounded-full text-sm font-medium">
@@ -112,30 +176,36 @@ More details: ${window.location.href}`;
           )}
         </div>
 
-        {/* Gallery */}
+        {/* Gallery - Uses the stripped-down PhotoViewer component */}
         {vehicle.images?.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div className="md:col-span-3">
-              <img
-                src={vehicle.images[0]}
-                alt="Main vehicle"
-                className="rounded-xl w-full h-90 object-cover"
+              <PhotoViewer
+                images={vehicle.images}
+                currentImageIndex={currentImageIndex}
+                goToPrev={goToPrev}
+                goToNext={goToNext}
+                vehicle={vehicle}
               />
             </div>
+            {/* Thumbnail Gallery */}
             <div className="md:col-span-2 grid grid-cols-2 gap-2">
-              {vehicle.images.slice(1).map((img, i) => (
+              {vehicle.images.map((img, i) => (
                 <img
                   key={i}
                   src={img}
-                  className="rounded-xl h-40 object-cover"
-                  alt={`vehicle-${i}`}
+                  onClick={() => setCurrentImageIndex(i)} // Click to switch main image
+                  className={`rounded-xl h-40 object-cover w-full cursor-pointer transition border-2 ${
+                    i === currentImageIndex ? 'border-blue-600 shadow-md' : 'border-transparent hover:border-blue-300'
+                  }`}
+                  alt={`vehicle-thumb-${i}`}
                 />
               ))}
             </div>
           </div>
         )}
 
-        {/* Overview + Dealer Info */}
+        {/* Overview + Dealer Info (unchanged) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-8">
           {/* Overview */}
           <div className="md:col-span-2 bg-white p-6 rounded-xl shadow">
@@ -206,7 +276,7 @@ More details: ${window.location.href}`;
               </button>
               <div className="mt-5 h-62 md:h-100 lg:h-62">
                 <iframe
-                  src={`https://www.google.com/maps?q=${encodeURIComponent(
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(
                     vehicle?.city || "Delhi"
                   )}&output=embed`}
                   width="100%"
