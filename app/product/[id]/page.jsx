@@ -141,7 +141,11 @@ More details: ${window.location.href}`;
           <div>
             <h1 className="text-2xl md:text-3xl font-bold">{vehicle.title}</h1>
             <p className="text-gray-600">
-              {vehicle.engine}cc {vehicle.vehicleType === "Bike" || "EV" ? "" : "|"} {vehicle.vehicleType === "Bike" || "EV" ? "" : vehicle.transmission}
+              {vehicle.vehicleType === "EV" ?
+                <p>{vehicle.engine}Kw</p>
+                :
+                <p>{vehicle.engine}cc</p>
+              } {vehicle.vehicleType === "Bike" || "EV" ? "" : "|"} {vehicle.vehicleType === "Bike" || "EV" ? "" : vehicle.transmission}
             </p>
           </div>
           <div className="text-right">
@@ -211,20 +215,25 @@ More details: ${window.location.href}`;
           <div className="md:col-span-2 bg-white p-6 rounded-xl shadow">
             <h3 className="text-lg font-semibold mb-4">Overview</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm text-gray-700">
-              <p><span className="font-semibold">Fuel:</span> {vehicle.fuel}</p>
+              { vehicle.vehicleType !== "EV" &&
+                <p><span className="font-semibold">Fuel:</span> {vehicle.fuel}</p>}
               <p><span className="font-semibold">Year:</span> {vehicle.year}</p>
               <p><span className="font-semibold">Kilometers:</span> {vehicle.kilometers} km</p>
-              <p><span className="font-semibold">Engine:</span> {vehicle.engine}cc</p>
+              {vehicle.vehicleType === "EV" ?
+                <p><span className="font-semibold">Engine:</span> {vehicle.engine}Kw</p>
+                :
+                <p><span className="font-semibold">Engine:</span> {vehicle.engine}cc</p>
+              }
               <p><span className="font-semibold capitalize">Color:</span> {vehicle.color}</p>
               <p><span className="font-semibold">VIN:</span> {vehicle.vin}</p>
-              <p><span className="font-semibold">Owners:</span> {vehicle.owners} Owner</p>
+              <p><span className="font-semibold">Owners:</span> {vehicle.owners}</p>
               <p><span className="font-semibold">Registration:</span> {vehicle.registration}</p>
               <p><span className="font-semibold">Insurance:</span> {vehicle.insurance}</p>
 
               {/* ✅ EV-specific fields */}
               {vehicle.vehicleType === "EV" && (
                 <>
-                  <p><span className="font-semibold">Battery Capacity:</span> {vehicle.batteryCapacity} kWh</p>
+                  <p><span className="font-semibold">Battery Capacity:</span> {vehicle.batteryCapacity}</p>
                   <p><span className="font-semibold">Range:</span> {vehicle.range} km</p>
                   <p><span className="font-semibold">Charging Time:</span> {vehicle.chargingTime} hours</p>
                   <p><span className="font-semibold">Battery Warranty:</span> {vehicle.batteryWarranty}</p>
