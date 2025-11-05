@@ -18,6 +18,7 @@ export default function SellVehicleForm() {
     phone: "",
     brand: "",
     location: "",
+    vnumber: "",
     model: "",
     year: "",
     kilometers: "",
@@ -82,6 +83,7 @@ export default function SellVehicleForm() {
           phone: formData.phone,
           brand: formData.brand,
           location: formData.location,
+          vnumber: formData.vnumber,
           model: formData.model,
           year: formData.year,
           kilometers: formData.kilometers,
@@ -112,6 +114,7 @@ Email: ${formData.email}
 Phone: ${formData.phone}
 Brand: ${formData.brand}
 Location: ${formData.location}
+Vehicleno: ${formData.vnumber}
 Model: ${formData.model}
 Year: ${formData.year}
 Kilometers Driven: ${formData.kilometers}
@@ -223,6 +226,15 @@ Image: ${imageUrl}
                 name="location"
                 placeholder="Location"
                 value={formData.location}
+                onChange={handleChange}
+                className="w-full border rounded-lg px-4 py-2 outline-none"
+                required
+              />
+              <input
+                type="text"
+                name="vnumber"
+                placeholder="vehicle Number"
+                value={formData.vnumber}
                 onChange={handleChange}
                 className="w-full border rounded-lg px-4 py-2 outline-none"
                 required
