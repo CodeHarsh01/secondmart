@@ -26,6 +26,9 @@ export const metadata = {
     locale: "en_IN",
     type: "website",
   },
+  alternates: {
+    canonical: "https://secondmart.in/",
+  },
 };
 
 export default function RootLayout({ children }) {
