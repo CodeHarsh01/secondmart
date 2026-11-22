@@ -3,8 +3,8 @@ import { Client, Databases, Storage, Account } from "appwrite";
 const client = new Client();
 
 client
-    .setEndpoint("https://cloud.appwrite.io/v1") 
-    .setProject("68b71f130026d60f10e7"); 
+    .setEndpoint("https://sgp.cloud.appwrite.io/v1") 
+    .setProject("6b028920001822cc5ab1"); 
 
 export const account = new Account(client);
 export const databases = new Databases(client);

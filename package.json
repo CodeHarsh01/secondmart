@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "setup:db": "node scripts/setup-appwrite.mjs",
+    "seed:db": "node scripts/seed-appwrite.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
