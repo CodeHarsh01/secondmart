@@ -7,14 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "setup:db": "node scripts/setup-appwrite.mjs",
-    "seed:db": "node scripts/seed-appwrite.mjs"
+    "seed:db": "node scripts/seed-firebase.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
-    "appwrite": "^19.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "firebase": "^13.4.0",
     "flowbite": "^3.1.2",
     "flowbite-react": "^0.12.7",
     "framer-motion": "^12.23.12",

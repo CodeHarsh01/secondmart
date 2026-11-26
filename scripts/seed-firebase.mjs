@@ -1,7 +1,18 @@
-const endpoint = (process.env.APPWRITE_ENDPOINT || "https://sgp.cloud.appwrite.io/v1").replace(/\/$/, "");
-const projectId = process.env.APPWRITE_PROJECT_ID || "6b028920001822cc5ab1";
-const databaseId = process.env.APPWRITE_DATABASE_ID || "68b723f00006765dc8bd";
-const apiKey = process.env.APPWRITE_API_KEY;
+import { initializeApp } from "firebase/app";
+import { getFirestore, doc, setDoc } from "firebase/firestore";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDOR3lBQWPINSd13jboDDrAcjCTLaPO2qc",
+  authDomain: "secondmart-panel.firebaseapp.com",
+  projectId: "secondmart-panel",
+  storageBucket: "secondmart-panel.firebasestorage.app",
+  messagingSenderId: "610491202562",
+  appId: "1:610491202562:web:d846f331acbdebfd41bb1b",
+  measurementId: "G-XZ5048GLPP"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
 const image = (label, color = "1e3a8a") =>
   `https://placehold.co/1200x800/${color}/ffffff?text=${encodeURIComponent(label)}`;
@@ -196,121 +207,25 @@ const enquiries = [
   },
 ];
 
-const demoEmail = "demo@secondmart.test";
-
-async function api(method, path, body) {
-  const response = await fetch(`${endpoint}${path}`, {
-    method,
-    headers: {
-      "content-type": "application/json",
-      "x-appwrite-project": projectId,
-      "x-appwrite-key": apiKey,
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-
-  const text = await response.text();
-  let data = {};
-  try {
-    data = text ? JSON.parse(text) : {};
-  } catch {
-    data = { message: text };
-  }
-
-  if (!response.ok) {
-    const error = new Error(data.message || `${response.status} ${response.statusText}`);
-    error.status = response.status;
-    throw error;
-  }
-
-  return data;
-}
-
-async function seedRows(tableId, rows) {
-  for (const row of rows) {
+async function seedCollection(collectionName, items) {
+  for (const item of items) {
     try {
-      await api("POST", `/tablesdb/${databaseId}/tables/${tableId}/rows`, row);
-      console.log(`+ ${tableId}/${row.rowId}`);
-    } catch (error) {
-      if (error.status === 409) {
-        console.log(`= ${tableId}/${row.rowId} already exists`);
-      } else {
-        console.log(`! ${tableId}/${row.rowId}: ${error.message}`);
-      }
+      await setDoc(doc(db, collectionName, item.rowId), item.data);
+      console.log(`+ ${collectionName}/${item.rowId}`);
+    } catch (err) {
+      console.error(`! Error seeding ${collectionName}/${item.rowId}:`, err.message);
     }
   }
-}
-
-async function seedDemoAccount() {
-  try {
-    await api("POST", "/users", {
-      userId: "sample-demo-user",
-      email: demoEmail,
-      password: "Demo@12345",
-      name: "Demo User",
-      emailVerification: true,
-    });
-    console.log("+ auth user demo@secondmart.test / Demo@12345");
-  } catch (error) {
-    if (error.status === 409) {
-      console.log("= auth user demo@secondmart.test already exists");
-    } else {
-      console.log(`! auth user not created: ${error.message}`);
-    }
-  }
-
-  await seedRows("userdata", [
-    {
-      rowId: "sample-userdata-01",
-      data: {
-        email: demoEmail,
-        number: "9876543210",
-        name: "Demo User",
-        role: "user",
-      },
-    },
-  ]);
-}
-
-async function verifyFeatured() {
-  const query = encodeURIComponent(JSON.stringify({ method: "equal", attribute: "featured", values: ["true"] }));
-  const response = await fetch(`${endpoint}/databases/${databaseId}/collections/listings/documents?queries[]=${query}`, {
-    headers: { "x-appwrite-project": projectId },
-  });
-  const result = await response.json();
-  console.log(`featured listings visible to the app: ${result.total ?? `HTTP ${response.status}`}`);
-}
-
-async function verifyDemoLogin() {
-  const response = await fetch(`${endpoint}/account/sessions/email`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-appwrite-project": projectId },
-    body: JSON.stringify({ email: demoEmail, password: "Demo@12345" }),
-  });
-  console.log(`demo login: ${response.status === 201 ? "ok" : `HTTP ${response.status}`}`);
 }
 
 async function main() {
-  if (!apiKey) {
-    console.error("APPWRITE_API_KEY is required");
-    process.exit(1);
-  }
-
-  console.log(`Seeding project ${projectId}, database ${databaseId}`);
-  await seedRows("listings", listings);
-  await seedRows("sellenquiry", enquiries);
-  await seedDemoAccount();
-
-  const response = await fetch(`${endpoint}/databases/${databaseId}/collections/listings/documents`, {
-    headers: { "x-appwrite-project": projectId },
-  });
-  const result = await response.json();
-  console.log(`\nlistings visible to the app: ${result.total ?? "unknown"}`);
-  await verifyFeatured();
-  await verifyDemoLogin();
+  console.log(`Seeding Firebase Firestore project: ${firebaseConfig.projectId}`);
+  await seedCollection("listings", listings);
+  await seedCollection("sellenquiry", enquiries);
+  console.log("Seeding complete!");
 }
 
-main().catch((error) => {
-  console.error(`\nFailed: ${error.message}`);
+main().catch((err) => {
+  console.error("Failed to seed Firebase:", err);
   process.exit(1);
 });

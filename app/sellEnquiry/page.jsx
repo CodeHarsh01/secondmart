@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { databases } from "../appwriteconfig";
-import { ID } from "appwrite";
+import { db } from "@/lib/firebase";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import Loader from "../components/Loader";
 
 const CLOUD_NAME = "dsqsru7hu";
@@ -71,27 +71,23 @@ export default function SellVehicleForm() {
         imageUrl = cloudinaryData.secure_url;
       }
 
-      // Step 2️⃣ Save details to Appwrite
-       await databases.createDocument(
-        "68b723f00006765dc8bd", // databaseId
-        "sellenquiry", // collectionId
-        ID.unique(),
-        {
-          vehicleType: formData.vehicleType,
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          brand: formData.brand,
-          location: formData.location,
-          vnumber: formData.vnumber,
-          model: formData.model,
-          year: formData.year,
-          kilometers: formData.kilometers,
-          price: formData.price,
-          message: formData.message,
-          imageUrl,
-        }
-      );
+      // Step 2️⃣ Save details to Firestore
+      await addDoc(collection(db, "sellenquiry"), {
+        vehicleType: formData.vehicleType,
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        brand: formData.brand,
+        location: formData.location,
+        vnumber: formData.vnumber,
+        model: formData.model,
+        year: formData.year,
+        kilometers: formData.kilometers,
+        price: formData.price,
+        message: formData.message,
+        imageUrl,
+        createdAt: serverTimestamp(),
+      });
 
       // Step 3️⃣ Open WhatsApp with details
       sendToWhatsApp(imageUrl);
@@ -220,7 +216,7 @@ Image: ${imageUrl}
                 required
               />
 
-              {/* ✅ Fixed: Correct name for location */}
+              {/* Location */}
               <input
                 type="text"
                 name="location"

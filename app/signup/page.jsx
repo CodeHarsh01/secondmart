@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { account, databases } from "../appwriteconfig";
-import { ID } from "appwrite";
+import { auth, db } from "@/lib/firebase";
+import { createUserWithEmailAndPassword, updateProfile, onAuthStateChanged } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 
 export default function Signup() {
@@ -27,31 +28,31 @@ export default function Signup() {
     e.preventDefault();
 
     try {
-      const user = await account.create(
-        ID.unique(),
-        formData.email,
-        formData.password,
-        formData.name
-      );
-
-      if (user.$id) {
-        await databases.createDocument(
-          "68b723f00006765dc8bd", // databaseId
-          "userdata",             // collectionId
-          ID.unique(),
-          {
-            email: formData.email,
-            number: formData.number,
-            name: formData.name,
-            role: formData.role,
-          }
-        );
-      }
-
-      await account.createEmailPasswordSession(
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
         formData.email,
         formData.password
       );
+
+      const user = userCredential.user;
+
+      if (user) {
+        if (formData.name) {
+          await updateProfile(user, {
+            displayName: formData.name,
+          });
+        }
+
+        await setDoc(doc(db, "userdata", user.uid), {
+          uid: user.uid,
+          email: formData.email,
+          number: formData.number,
+          name: formData.name,
+          role: formData.role,
+          createdAt: new Date().toISOString(),
+        });
+      }
+
       router.push("/");
     } catch (error) {
       console.error("Signup error:", error);
@@ -60,17 +61,12 @@ export default function Signup() {
   };
 
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const auth = await account.get();
-        if (auth.$id) {
-          router.push("/");
-        }
-      } catch (error) {
-        console.log("No active session", error.message);
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (currentUser) {
+        router.push("/");
       }
-    };
-    checkAuth();
+    });
+    return () => unsubscribe();
   }, [router]);
 
   return (

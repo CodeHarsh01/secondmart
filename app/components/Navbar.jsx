@@ -3,23 +3,24 @@ import Link from 'next/link'
 import React, { useState, useEffect } from 'react'
 import { FaSignInAlt } from 'react-icons/fa';
 import { RiMenu3Fill } from "react-icons/ri";
-import { account } from '../appwriteconfig';
+import { auth } from '@/lib/firebase';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+
 export default function Navbar({ }) {
   const [isOpen, setIsOpen] = useState(false);
   const [Auth, setAuth] = useState(null);
+
   async function handleLogout() {
-    const res = await account.deleteSession('current')
-    if (res) {
-      window.location.reload()
-    }
+    await signOut(auth);
+    window.location.reload();
   }
+
   useEffect(() => {
-    const checkUser = async () => {
-      const auth = await account.get()
-      setAuth(auth)
-    }
-    checkUser()
-  }, [])
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setAuth(user);
+    });
+    return () => unsubscribe();
+  }, []);
 
   return (
     <div>
@@ -38,8 +39,12 @@ export default function Navbar({ }) {
           <a href="/T&C" className='hover:-translate-y-1 duration-200 hover:text-blue-600'>Terms and conditions</a>
           <a href="/contact" className='hover:-translate-y-1 duration-200 hover:text-blue-600'>Contact</a>
           {Auth ?
-            <a href='/myprofile' className='w-10 h-10 rounded-full overflow-hidden cursor-pointer' onClick={() => handleLogout}>
-              <img alt="Profile" className=" rounded-full border" src="https://ui-avatars.com/api/?name=Harsh Singh" />
+            <a href='/myprofile' className='w-10 h-10 rounded-full overflow-hidden cursor-pointer' title="My Profile">
+              <img
+                alt="Profile"
+                className=" rounded-full border w-full h-full object-cover"
+                src={Auth.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(Auth.displayName || Auth.email || "User")}`}
+              />
             </a>
             : <div className='bg-blue-600 flex items-center gap-2 text-white px-4 py-3 rounded-md '>
               <FaSignInAlt />
@@ -61,7 +66,7 @@ export default function Navbar({ }) {
           <a href="/T&C" className='hover:-translate-y-1 duration-200 hover:text-blue-600'>Terms and conditions</a>
           <a href="/contact" className='hover:-translate-y-1 duration-200 hover:text-blue-600'>Contact</a>
           {Auth ?
-            <a href='/myprofile' className='cursor-pointer' onClick={() => handleLogout}>
+            <a href='/myprofile' className='cursor-pointer'>
               <p>My profile</p>
             </a>
             : <div className='flex items-center gap-2 bg-blue-600 text-white px-2 py-2 rounded-md '>

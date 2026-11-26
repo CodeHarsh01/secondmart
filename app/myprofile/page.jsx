@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { account, databases } from "@/app/appwriteconfig";
+import { auth, db } from "@/lib/firebase";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 import Loader from "../components/Loader";
 
 export default function MyProfile() {
@@ -10,39 +12,42 @@ export default function MyProfile() {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({});
 
-  const databaseId = "68b723f00006765dc8bd";
-  const collectionId = "userdata";
-
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const currentUser = await account.get();
-        setUser(currentUser);
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (!currentUser) {
+        setUser(null);
+        setLoading(false);
+        return;
+      }
 
-        try {
-          const res = await databases.listDocuments(databaseId, collectionId);
-          const found = res.documents.find(
-            (doc) => doc.email === currentUser.email
-          );
-          if (found) {
-            setExtraData(found);
-            setFormData({
-              name: found.name || "",
-              number: found.number || "",
-              role: found.role || "User",
-            });
-          }
-        } catch (err) {
-          console.log("No extra data found:", err.message);
+      setUser(currentUser);
+      try {
+        const userDocRef = doc(db, "userdata", currentUser.uid);
+        const docSnap = await getDoc(userDocRef);
+
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          setExtraData(data);
+          setFormData({
+            name: data.name || currentUser.displayName || "",
+            number: data.number || "",
+            role: data.role || "User",
+          });
+        } else {
+          setFormData({
+            name: currentUser.displayName || "",
+            number: "",
+            role: "User",
+          });
         }
       } catch (err) {
-        console.error("Not logged in:", err);
+        console.log("Error fetching user profile data:", err.message);
       } finally {
         setLoading(false);
       }
-    };
+    });
 
-    fetchUser();
+    return () => unsubscribe();
   }, []);
 
   const handleChange = (e) => {
@@ -51,18 +56,28 @@ export default function MyProfile() {
 
   const saveProfile = async () => {
     try {
-      // ✅ Only include valid fields
       const updateData = {
         name: formData.name,
         number: formData.number,
         role: formData.role,
+        email: user.email,
+        updatedAt: new Date().toISOString(),
       };
 
-      await databases.updateDocument(databaseId, collectionId, extraData.$id, updateData);
+      await setDoc(doc(db, "userdata", user.uid), updateData, { merge: true });
       setExtraData({ ...extraData, ...updateData });
       setIsEditing(false);
     } catch (err) {
       console.error("Update failed:", err.message);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      window.location.href = "/signup/login";
+    } catch (err) {
+      console.error("Logout failed:", err.message);
     }
   };
 
@@ -96,33 +111,34 @@ export default function MyProfile() {
           <img
             src={
               extraData?.avatar ||
-              "https://ui-avatars.com/api/?name=" + (extraData?.name || "User")
+              user?.photoURL ||
+              "https://ui-avatars.com/api/?name=" + encodeURIComponent(formData?.name || extraData?.name || user?.displayName || "User")
             }
             alt="Profile"
-            className="w-20 h-20 rounded-full border"
+            className="w-20 h-20 rounded-full border object-cover"
           />
           <div>
             <h2 className="text-2xl text-center sm:text-left font-bold">
-              {extraData?.name || "User"}
+              {formData?.name || extraData?.name || user?.displayName || "User"}
             </h2>
             <p className="text-gray-600">{user.email}</p>
           </div>
         </div>
 
         {/* Profile Fields */}
-        <div className="grid grid-cols-1  gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <div>
             <p className="font-semibold">Full Name</p>
             {isEditing ? (
               <input
                 type="text"
                 name="name"
-                value={formData.name}
+                value={formData.name || ""}
                 onChange={handleChange}
                 className="w-full border rounded px-2 py-1"
               />
             ) : (
-              <p className="text-gray-600">{extraData?.name || "Not set"}</p>
+              <p className="text-gray-600">{extraData?.name || user?.displayName || "Not set"}</p>
             )}
           </div>
 
@@ -132,7 +148,7 @@ export default function MyProfile() {
               <input
                 type="text"
                 name="number"
-                value={formData.number}
+                value={formData.number || ""}
                 onChange={handleChange}
                 className="w-full border rounded px-2 py-1"
               />
@@ -147,7 +163,7 @@ export default function MyProfile() {
               <input
                 type="text"
                 name="role"
-                value={formData.role}
+                value={formData.role || ""}
                 onChange={handleChange}
                 className="w-full border rounded px-2 py-1"
               />
@@ -183,10 +199,7 @@ export default function MyProfile() {
                 Edit Profile
               </button>
               <button
-                onClick={async () => {
-                  await account.deleteSession("current");
-                  window.location.href = "/signup/login";
-                }}
+                onClick={handleLogout}
                 className="flex-1 bg-red-500 text-white py-2 rounded-lg hover:bg-red-600"
               >
                 Logout

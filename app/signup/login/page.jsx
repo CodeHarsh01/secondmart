@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { account } from "@/app/appwriteconfig";
+import { auth } from "@/lib/firebase";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
 
 export default function Login() {
@@ -19,7 +20,8 @@ export default function Login() {
   const handleSubmit = async (e) => {
     try {
       e.preventDefault();
-      const res = await account.createEmailPasswordSession(
+      const res = await signInWithEmailAndPassword(
+        auth,
         credentials.email,
         credentials.password
       );

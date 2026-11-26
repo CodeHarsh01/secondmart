@@ -1,5 +1,6 @@
 "use client";
-import { account } from "@/app/appwriteconfig";
+import { auth } from "@/lib/firebase";
+import { sendPasswordResetEmail } from "firebase/auth";
 import { useState } from "react";
 
 export default function ForgotPassword() {
@@ -11,10 +12,7 @@ export default function ForgotPassword() {
   const sendRecoveryLink = async () => {
     try {
       setLoading(true);
-      await account.createRecovery(
-        email,
-        "http://localhost:3000/Reset-password" // 👈 change this in production
-      );
+      await sendPasswordResetEmail(auth, email);
       setMsg("✅ Password reset link sent to your email!");
     } catch (err) {
       setMsg("❌ Error: " + err.message);

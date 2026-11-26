@@ -16,7 +16,8 @@ import {
   FaImage // Icon for gallery count
 } from "react-icons/fa";
 import { useParams } from "next/navigation";
-import { databases } from "@/app/appwriteconfig";
+import { db } from "@/lib/firebase";
+import { doc, getDoc } from "firebase/firestore";
 import Loader from "@/app/components/Loader";
 
 // Component for the photo viewer (Large image with controls - NO LIKE/SHARE)
@@ -62,7 +63,6 @@ const PhotoViewer = ({ images, currentImageIndex, goToPrev, goToNext, vehicle })
         </div>
     );
 };
-// END OF PhotoViewer Component
 
 export default function Page() {
   const { id } = useParams();
@@ -89,12 +89,13 @@ export default function Page() {
   useEffect(() => {
     const fetchVehicle = async () => {
       try {
-        const res = await databases.getDocument(
-          "68b723f00006765dc8bd", // databaseId
-          "listings", // collectionId
-          id // documentId
-        );
-        setVehicle(res);
+        const docRef = doc(db, "listings", id);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          setVehicle({ id: docSnap.id, $id: docSnap.id, ...docSnap.data() });
+        } else {
+          console.error("No such vehicle listing found!");
+        }
       } catch (err) {
         console.error("Error fetching vehicle:", err);
       }

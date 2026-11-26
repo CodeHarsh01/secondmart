@@ -2,8 +2,8 @@
 import { useRouter } from "next/navigation";
 import Card from "./Card";
 import { useEffect, useState } from "react";
-import { databases } from "../appwriteconfig";
-import { Query } from "appwrite";
+import { db } from "@/lib/firebase";
+import { collection, query, where, limit, getDocs } from "firebase/firestore";
 
 export default function MostSearchedBikes() {
   const router = useRouter();
@@ -12,15 +12,18 @@ export default function MostSearchedBikes() {
   useEffect(() => {
     const fetchVehicles = async () => {
       try {
-        const res = await databases.listDocuments(
-          "68b723f00006765dc8bd", 
-          "listings",
-          [
-            Query.equal("featured", "true"), // only featured
-            Query.limit(3)                 // only 3 docs
-          ]
+        const q = query(
+          collection(db, "listings"),
+          where("featured", "==", "true"),
+          limit(3)
         );
-        setVehicles(res.documents);
+        const querySnapshot = await getDocs(q);
+        const docs = querySnapshot.docs.map((docSnap) => ({
+          id: docSnap.id,
+          $id: docSnap.id,
+          ...docSnap.data(),
+        }));
+        setVehicles(docs);
       } catch (err) {
         console.error("Error fetching vehicles:", err);
       }
@@ -37,8 +40,8 @@ export default function MostSearchedBikes() {
       <div className="py-10 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 place-items-center gap-10">
         {vehicles && vehicles.map((v) => (
           <Card
-            key={v.$id}
-            image={v.images[0]}
+            key={v.id || v.$id}
+            image={v.images?.[0]}
             fav={v.featured}
             price={v.price}
             title={v.title}
@@ -46,7 +49,7 @@ export default function MostSearchedBikes() {
             tag={v.category}
             driven={`${v.kilometers} km`}
             fuel={v.fuel}
-            onClick={() => router.push(`/product/${v.$id}`)}
+            onClick={() => router.push(`/product/${v.id || v.$id}`)}
           />
         ))}
       </div>
