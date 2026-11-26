@@ -1,9 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
 import { auth, db } from "@/lib/firebase";
-import { createUserWithEmailAndPassword, updateProfile, onAuthStateChanged } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
+import {
+  createUserWithEmailAndPassword,
+  updateProfile,
+  onAuthStateChanged,
+  GoogleAuthProvider,
+  signInWithPopup,
+} from "firebase/auth";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
+import { FcGoogle } from "react-icons/fc";
 
 export default function Signup() {
   const [showPassword, setShowPassword] = useState(false);
@@ -60,6 +67,35 @@ export default function Signup() {
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    try {
+      const provider = new GoogleAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+
+      if (user) {
+        const userDocRef = doc(db, "userdata", user.uid);
+        const docSnap = await getDoc(userDocRef);
+
+        if (!docSnap.exists()) {
+          await setDoc(userDocRef, {
+            uid: user.uid,
+            email: user.email || "",
+            name: user.displayName || formData.name || "",
+            number: user.phoneNumber || formData.number || "",
+            role: formData.role || "user",
+            avatar: user.photoURL || "",
+            createdAt: new Date().toISOString(),
+          });
+        }
+        router.push("/");
+      }
+    } catch (error) {
+      console.error("Google sign-in error:", error);
+      alert(error.message);
+    }
+  };
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
@@ -84,7 +120,7 @@ export default function Signup() {
             {["user", "dealer"].map((role) => (
               <label
                 key={role}
-                className={`flex items-center space-x-1  justify-center px-10 py-4 rounded-lg cursor-pointer border-2 transition 
+                className={`flex items-center space-x-1 justify-center px-10 py-4 rounded-lg cursor-pointer border-2 transition 
                   ${formData.role === role
                     ? "border-blue-600 bg-blue-50 text-blue-600 font-semibold"
                     : "border-gray-300 text-gray-700"
@@ -101,6 +137,23 @@ export default function Signup() {
                 <span className="capitalize">{role}</span>
               </label>
             ))}
+          </div>
+
+          {/* Google Sign In Button */}
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            className="w-full flex items-center justify-center gap-3 py-3 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm mb-4 cursor-pointer"
+          >
+            <FcGoogle className="text-2xl" />
+            <span>Sign up with Google</span>
+          </button>
+
+          {/* Divider */}
+          <div className="flex items-center my-2">
+            <div className="flex-grow border-t border-gray-300"></div>
+            <span className="px-3 text-sm text-gray-500 font-medium">OR</span>
+            <div className="flex-grow border-t border-gray-300"></div>
           </div>
 
           {/* Signup Form */}
@@ -151,7 +204,7 @@ export default function Signup() {
             </div>
             <button
               type="submit"
-              className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700"
+              className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 cursor-pointer"
             >
               Sign Up
             </button>
